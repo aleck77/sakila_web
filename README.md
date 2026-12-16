@@ -36,9 +36,20 @@ No production data or live hosting is required to understand this case. Use the 
 
 ## Offline SQLite catalog demo
 
-The normal web deployment still uses MySQL and MongoDB. This standalone demo exercises the same catalog methods on four fictional tables. The rows were written for this demo, not copied from the training server. The source is `demo/seed.sql`; generate the database locally rather than tracking a binary. Python 3 only; no packages, network, credentials, or Docker. This step does not switch the FastAPI app to SQLite or emulate MongoDB.
+The normal web deployment still uses MySQL and MongoDB. This standalone demo exercises the same catalog methods on four fictional tables. The rows were written for this demo, not copied from the training server. The source is `demo/seed.sql`; generate the database locally rather than tracking a binary. Python 3 only; no packages, network, credentials, or Docker.
 
 ```bash
 python3 -B demo/build_sqlite.py /tmp/sakila-demo.sqlite
 python3 -B -m unittest discover -s tests
 ```
+
+## Run the offline web demo
+
+With the Python dependencies installed, choose the explicit demo mode. It creates a synthetic SQLite catalog and stores search events in local JSON Lines. The default production mode is still MySQL and MongoDB. No school or cloud database is contacted in demo mode.
+
+```bash
+SAKILA_MODE=demo python -m uvicorn web_app:app --host 127.0.0.1 --port 8000
+python -B demo/smoke_web.py
+```
+
+Use a single worker and localhost. The `.sakila-demo/` directory is ignored by Git; set `SAKILA_DEMO_DIR` to choose another runtime location. The JSONL file contains local search terms and per-page result counts and is not an analytics service or a file to publish.

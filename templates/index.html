@@ -13,6 +13,7 @@
     </style>
 </head>
 <body class="container">
+    {% if request.app.state.demo_mode %}<p><small>Local demo: SQLite catalog and JSONL search events (synthetic catalog).</small></p>{% endif %}
     <nav>
         <ul><li><strong>🎬 Sakila Movies</strong></li></ul>
         <ul>
