@@ -1,7 +1,6 @@
 # web_app.py
 from pathlib import Path
-from dotenv import load_dotenv
-load_dotenv()   # читает .env автоматически при каждом запуске
+import os
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from contextlib import asynccontextmanager
@@ -9,10 +8,6 @@ from fastapi import FastAPI, Depends, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from mysql_connector import MySQLConnector
-from mongo_connector import MongoDBConnector
-from log_writer import LogWriter
-from log_stats import LogStats
 
 app = FastAPI(title="Sakila Film Search Web")
 BASE_DIR = Path(__file__).resolve().parent
@@ -32,6 +27,32 @@ app.add_middleware(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    mode = os.environ.get("SAKILA_MODE", "mysql")
+    app.state.demo_mode = mode == "demo"
+    if app.state.demo_mode:
+        from demo.build_sqlite import build
+        from demo_catalog import SQLiteCatalog
+        from demo_events import DemoEvents
+
+        runtime = Path(os.environ.get("SAKILA_DEMO_DIR", str(BASE_DIR / ".sakila-demo")))
+        runtime.mkdir(parents=True, exist_ok=True)
+        catalog = runtime / "catalog.sqlite"
+        if not catalog.exists():
+            build(catalog)
+        app.state.mysql = SQLiteCatalog(catalog)
+        events = DemoEvents(runtime / "searches.jsonl")
+        app.state.log_writer = events
+        app.state.log_stats = events
+        yield
+        return
+    if mode != "mysql":
+        raise ValueError("SAKILA_MODE must be mysql or demo")
+    from dotenv import load_dotenv
+    load_dotenv()
+    from mysql_connector import MySQLConnector
+    from mongo_connector import MongoDBConnector
+    from log_writer import LogWriter
+    from log_stats import LogStats
     # ── СТАРТ ──
     mysql = MySQLConnector()
     if not mysql.connect():
