@@ -1,55 +1,61 @@
-# Sakila Search & Analytics
+# Sakila · From a Python course project to an observable search app
 
-A small full-stack analytics project: search a sample film catalog, then see how those searches turn into aggregate signals. The application grew out of a Python and database course project.
+My final project for the Python Fundamentals + Databases module was a film search tool that ran in the terminal. After the defense, I kept the search and data model and built a web application around them. The portfolio version now runs without a school account or my own server, so someone else can try the same search-to-statistics flow.
 
-## What you can do
+## What I presented, and what I added
 
-- Search by title keyword, by genre and release-year range, or by rating.
-- Page through matching films.
-- Open the statistics page to inspect popular keyword and genre searches and recent activity. These are **search events**, not film rentals, sales, or proof of demand.
+| Stage | What it covered |
+| --- | --- |
+| **Course project · defense version** | I presented a Python CLI that queried the Sakila catalog in MySQL: search by title keyword, by genre and release-year range, or by rating. The submitted version also recorded searches in MongoDB and showed a statistics view. This describes the delivered scope visible in the defense notebook and code, rather than quoting the original brief. |
+| **My initiative after the defense** | I wrapped the search engine in FastAPI and built browser screens with Jinja2, including paginated results and a statistics page. I packaged the service with Docker and Compose for a prepared VPS, using Traefik for routing and HTTPS. The supplied Compose files assume existing databases; the VPS profile also assumes an existing proxy and network. |
+| **Portfolio adaptation · reproducible demo** | The same catalog query methods now work against a small, fictional SQLite fixture. A local JSON Lines store replaces MongoDB in demo mode and feeds the same statistics screen. No school database rows, credentials, cloud accounts or Docker are needed to run the demo. The original MySQL and MongoDB mode remains available separately. |
+
+The main design decision was to keep **catalog records and search activity separate**. A film is part of the catalog. A search event describes what someone tried to find, even if the search returned nothing. That second stream makes it possible to investigate gaps in discoverability without changing the catalog.
 
 ```text
-Browser → FastAPI + Jinja2 → MySQL / Sakila catalog
-                   │
-                   └── search events → MongoDB → /stats
+Browser → FastAPI / Jinja2 → shared catalog queries → MySQL  |  SQLite (demo)
+                         └→ search event → MongoDB  |  JSONL (demo) → /stats
 ```
 
-## Run the current development configuration
+## Run it and see the whole flow
 
-**Prerequisites:** a working Docker Engine with Compose, a reachable MySQL instance initialized with sample Sakila data, and a reachable MongoDB instance for demo search events. Use only disposable, non-production credentials and data. For MySQL, use an account with read access to the sample catalog. The current Compose files do **not** create either database.
-
-1. Copy [.env.example](.env.example) to a local `.env` and configure the MySQL and MongoDB connections. Never commit `.env`.
-2. Read [docker-compose.local.yml](docker-compose.local.yml) and review which ports it publishes before running it. Use this existing profile only in an isolated development environment; it is not the recommended public demo profile.
-3. Validate the Compose configuration with `docker compose -f docker-compose.local.yml config --quiet`. With the prerequisites met, run `docker compose -f docker-compose.local.yml up --build` and open the local address configured by Traefik. Do not copy this command to a production host.
-4. Search the sample catalog, then open `/stats` and verify the corresponding counters. Stop the containers with `docker compose -f docker-compose.local.yml down`.
-
-The [VPS Compose file](docker-compose.yml) assumes an existing external network, existing Traefik configuration and a configured certificate resolver. It is not a standalone installer. A self-contained local demo and clean-clone test are planned; this README does not claim that they already exist.
-
-## Project map
-
-- [web_app.py](web_app.py): FastAPI routes, search flows and statistics.
-- [templates/](templates/): Jinja2 search and statistics pages.
-- [mysql_connector.py](mysql_connector.py): Sakila catalog access.
-- [mongo_connector.py](mongo_connector.py), [log_writer.py](log_writer.py), [log_stats.py](log_stats.py): search-event storage and aggregation.
-
-No production data or live hosting is required to understand this case. Use the official [Sakila sample database documentation](https://dev.mysql.com/doc/sakila/en/) when preparing a disposable dataset.
-
-## Offline SQLite catalog demo
-
-The normal web deployment still uses MySQL and MongoDB. This standalone demo exercises the same catalog methods on four fictional tables. The rows were written for this demo, not copied from the training server. The source is `demo/seed.sql`; generate the database locally rather than tracking a binary. Python 3 only; no packages, network, credentials, or Docker.
+Open the home page, search for `Trail`, then open **Statistics**. On a fresh demo, three fictional films appear, one event is appended, and the `Trail` search counter goes from 0 to 1. For an empty result, try `NotInCatalog`.
 
 ```bash
-python3 -B demo/build_sqlite.py /tmp/sakila-demo.sqlite
-python3 -B -m unittest discover -s tests
-```
-
-## Run the offline web demo
-
-With the Python dependencies installed, choose the explicit demo mode. It creates a synthetic SQLite catalog and stores search events in local JSON Lines. The default production mode is still MySQL and MongoDB. No school or cloud database is contacted in demo mode.
-
-```bash
+python -m venv .venv
+source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-demo.txt
 SAKILA_MODE=demo python -m uvicorn web_app:app --host 127.0.0.1 --port 8000
+```
+
+Open <http://127.0.0.1:8000>. For Windows PowerShell, set `$env:SAKILA_MODE = 'demo'` separately before the last command. On Ubuntu/WSL, use the Bash commands as shown. Demo starts with single-worker localhost settings, builds [four fictional catalog tables](demo/seed.sql), and writes generated data under the Git-ignored `.sakila-demo/` directory by default.
+
+### Reproduce the checks
+
+```bash
+python -B -m unittest discover -s tests
 python -B demo/smoke_web.py
 ```
 
-Use a single worker and localhost. The `.sakila-demo/` directory is ignored by Git; set `SAKILA_DEMO_DIR` to choose another runtime location. The JSONL file contains local search terms and per-page result counts and is not an analytics service or a file to publish.
+The first command checks catalog queries, including pagination and no matches. The second starts a separate FastAPI instance with an empty event log, exercises the keyword, genre and rating paths over HTTP, and checks the events and the rendered aggregates. On HP / WSL, five catalog tests and the HTTP smoke test passed. The portfolio verification did not re-test a live MySQL/MongoDB deployment or the VPS.
+
+## Where I would take it next
+
+These are **proposed extensions**, not implemented features.
+
+| Question | Extension | What would make it useful |
+| --- | --- | --- |
+| **Where does search fail to find anything?** | Add separate `total_matches` and `page_results_count` fields, then query the JSONL with [DuckDB](https://duckdb.org/docs/stable/data/json/loading_json). Plot a breakdown by search mode in [Streamlit](https://docs.streamlit.io/develop/concepts/design/charts), or export aggregates to CSV for Power BI. | Distinguish a true zero-match search from a page past the end of a valid result set. Show counts as well as rates and label all demo events synthetic. |
+| **Can I make the catalog easier to search?** | Compare existing title matching with [SQLite FTS5](https://www.sqlite.org/fts5.html) over title and description. Keep the same interface and filters. | Compare top results for a small set of labeled queries. This is relevance testing, not a claim that the ranking improved on real users. |
+| **Can another tool use the same catalog?** | Add explicit JSON endpoints to the existing FastAPI app with typed request and response models. Feed a notebook, lightweight dashboard or availability UI from the same catalog. | Demonstrate that the CLI, website and a second interface agree on results, without duplicating the search rules. |
+
+I would start with **searches with zero matches**. The existing statistics tell you what was searched most often. A separate zero-match view would answer the next question: **what did people look for but not find?** Pagination must not count as a failed search. Search events do not measure film rentals, sales or demand on their own.
+
+## Code map and deployment notes
+
+- [web_app.py](web_app.py), [templates/](templates/): browser flows and statistics.
+- [catalog_queries.py](catalog_queries.py), [mysql_connector.py](mysql_connector.py), [demo_catalog.py](demo_catalog.py): shared catalog queries and the two storage adapters.
+- [mongo_connector.py](mongo_connector.py), [log_stats.py](log_stats.py), [demo_events.py](demo_events.py): event persistence and aggregation.
+- [docker-compose.local.yml](docker-compose.local.yml), [VPS Compose](docker-compose.yml): the original container configurations, not required for the offline demo.
+
+For the original mode, provide your own disposable MySQL Sakila and MongoDB instances and use [.env.example](.env.example) as a template. Do not commit configuration values or generated JSONL files. The demo log may include the search text entered locally, so use fictional queries and do not expose the demo publicly as-is.
