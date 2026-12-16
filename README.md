@@ -33,3 +33,12 @@ The [VPS Compose file](docker-compose.yml) assumes an existing external network,
 - [mongo_connector.py](mongo_connector.py), [log_writer.py](log_writer.py), [log_stats.py](log_stats.py): search-event storage and aggregation.
 
 No production data or live hosting is required to understand this case. Use the official [Sakila sample database documentation](https://dev.mysql.com/doc/sakila/en/) when preparing a disposable dataset.
+
+## Offline SQLite catalog demo
+
+The normal web deployment still uses MySQL and MongoDB. This standalone demo exercises the same catalog methods on four fictional tables. The rows were written for this demo, not copied from the training server. The source is `demo/seed.sql`; generate the database locally rather than tracking a binary. Python 3 only; no packages, network, credentials, or Docker. This step does not switch the FastAPI app to SQLite or emulate MongoDB.
+
+```bash
+python3 -B demo/build_sqlite.py /tmp/sakila-demo.sqlite
+python3 -B -m unittest discover -s tests
+```
