@@ -2,6 +2,9 @@
 
 My final project for the Python Fundamentals + Databases module was a film search tool that ran in the terminal. After the defense, I kept the search and data model and built a web application around them. The portfolio version now runs without a school account or my own server, so someone else can try the same search-to-statistics flow.
 
+- [Six-slide portfolio presentation (PDF)](presentation/Sakila-Portfolio-Final.pdf)
+- [38-second motion walkthrough (MP4)](presentation/Sakila-Motion-Final.mp4)
+
 ## What I presented, and what I added
 
 I checked this split against the course brief and the defense notebook.
