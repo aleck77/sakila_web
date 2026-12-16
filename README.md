@@ -4,9 +4,12 @@ My final project for the Python Fundamentals + Databases module was a film searc
 
 ## What I presented, and what I added
 
+I checked this split against the course brief and the defense notebook.
+
 | Stage | What it covered |
 | --- | --- |
-| **Course project · defense version** | I presented a Python CLI that queried the Sakila catalog in MySQL: search by title keyword, by genre and release-year range, or by rating. The submitted version also recorded searches in MongoDB and showed a statistics view. This describes the delivered scope visible in the defense notebook and code, rather than quoting the original brief. |
+| **Required by the course brief** | Build an interactive Python CLI on the MySQL Sakila catalog. Search by a fragment of the title or by genre and year range, show results in pages of ten, log searches in MongoDB, and display up to five popular or recent searches. The brief also called for clear error handling and modular, readable code. |
+| **Optional enhancement in my defense version** | I implemented the rating filter, which the brief explicitly suggested as an optional improvement. It was already in the console project I presented, before the web version. |
 | **My initiative after the defense** | I wrapped the search engine in FastAPI and built browser screens with Jinja2, including paginated results and a statistics page. I packaged the service with Docker and Compose for a prepared VPS, using Traefik for routing and HTTPS. The supplied Compose files assume existing databases; the VPS profile also assumes an existing proxy and network. |
 | **Portfolio adaptation · reproducible demo** | The same catalog query methods now work against a small, fictional SQLite fixture. A local JSON Lines store replaces MongoDB in demo mode and feeds the same statistics screen. No school database rows, credentials, cloud accounts or Docker are needed to run the demo. The original MySQL and MongoDB mode remains available separately. |
 
