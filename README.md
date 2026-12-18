@@ -1,6 +1,6 @@
 # Sakila · From a Python course project to an observable search app
 
-**Current case: Catalogue search for a sales call** · [Six-slide PDF](presentation/Sakila-Catalog-Case-Preview.pdf) · [38-second MP4](presentation/Sakila-Catalog-Motion-Preview.mp4)
+**Current case: Catalogue search for a sales call** · [Six-slide PDF](presentation/Sakila-Catalog-Case-Preview.pdf) · [Watch the current Short on YouTube](https://www.youtube.com/shorts/X_0Nn2aRnQA) · [Download MP4](presentation/Sakila-Catalog-Motion-Preview.mp4)
 
 The original technical walkthrough and its video are retained below.
 
@@ -9,7 +9,7 @@ The original technical walkthrough and its video are retained below.
 My final project for the Python Fundamentals + Databases module was a film search tool that ran in the terminal. After the defense, I kept the search and data model and built a web application around them. The portfolio version now runs without a school account or my own server, so someone else can try the same search-to-statistics flow.
 
 - [Six-slide portfolio presentation (PDF)](presentation/Sakila-Portfolio-Final.pdf)
-- [Watch the 38-second walkthrough on YouTube](https://www.youtube.com/shorts/H1EKvhiFUew) or [download the original MP4](presentation/Sakila-Motion-Final.mp4).
+- [Watch the earlier technical walkthrough on YouTube](https://www.youtube.com/shorts/H1EKvhiFUew) or [download the original MP4](presentation/Sakila-Motion-Final.mp4).
 
 ## What I presented, and what I added
 
@@ -57,7 +57,7 @@ These are **proposed extensions**, not implemented features.
 
 | Question | Extension | What would make it useful |
 | --- | --- | --- |
-| **Where does search fail to find anything?** | Add separate `total_matches` and `page_results_count` fields, then query the JSONL with [DuckDB](https://duckdb.org/docs/stable/data/json/loading_json). Plot a breakdown by search mode in [Streamlit](https://docs.streamlit.io/develop/concepts/design/charts), or export aggregates to CSV for Power BI. | Distinguish a true zero-match search from a page past the end of a valid result set. Show counts as well as rates and label all demo events synthetic. |
+| **Where does search fail to find anything?** | Keep the existing `page_results_count`, add `total_matches`, then query the JSONL with [DuckDB](https://duckdb.org/docs/stable/data/json/loading_json). Plot a breakdown by search mode in [Streamlit](https://docs.streamlit.io/develop/concepts/design/charts), or export aggregates to CSV for Power BI. | Distinguish a true zero-match search from a page past the end of a valid result set. Show counts as well as rates and label all demo events synthetic. |
 | **Can I make the catalog easier to search?** | Compare existing title matching with [SQLite FTS5](https://www.sqlite.org/fts5.html) over title and description. Keep the same interface and filters. | Compare top results for a small set of labeled queries. This is relevance testing, not a claim that the ranking improved on real users. |
 | **Can another tool use the same catalog?** | Add explicit JSON endpoints to the existing FastAPI app with typed request and response models. Feed a notebook, lightweight dashboard or availability UI from the same catalog. | Demonstrate that the CLI, website and a second interface agree on results, without duplicating the search rules. |
 
