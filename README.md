@@ -1,5 +1,7 @@
 # Sakila · From a Python course project to an observable search app
 
+**A possible use beyond films:** on a sales call, a customer may know what a device needs to do, but not its model number. The same search workflow could help the rep narrow a large catalogue. This demo searches fictional films and logs queries; product comparison, stock checks and links to customer records are proposed extensions, not implemented features.
+
 My final project for the Python Fundamentals + Databases module was a film search tool that ran in the terminal. After the defense, I kept the search and data model and built a web application around them. The portfolio version now runs without a school account or my own server, so someone else can try the same search-to-statistics flow.
 
 - [Six-slide portfolio presentation (PDF)](presentation/Sakila-Portfolio-Final.pdf)
